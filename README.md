@@ -50,7 +50,9 @@ Our API organizes operations around resource-based URIs (`/api/v1/doctors`, `/ap
 
 ## Lazy Loading Bundle Size Comparison (Task 2)
 
-*(To be completed in Step 5)*
+| Build Stage | Main JS Bundle | Gzip Size | Separate `DoctorPanel` Chunk |
+| --- | --- | --- | --- |
+| Before `React.lazy` | `dist/assets/index-Dp2JruS9.js` — `274.59 kB` | `86.74 kB` | None |
 
 ## Cache Response-Time Evidence (Task 5)
 
