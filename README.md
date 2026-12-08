@@ -13,19 +13,31 @@
 
 ## MongoDB Atlas Setup
 
-*(To be completed in Step 1)*
+1. Create a free M0 cluster in MongoDB Atlas and create a database user with read/write access.
+2. Under **Network Access**, add your IP address (or `0.0.0.0/0` for exam testing).
+3. Copy the connection string into `backend/.env` as `MONGO_URI` pointing to the `medislot` database.
+4. Seed initial doctors from `/backend`:
+   ```bash
+   npm run seed
+   ```
 
 ## How to Run
 
 ### Backend
-*(To be completed in Step 1 & Step 2)*
+```bash
+cd backend
+npm install
+npm start
+```
+(Or `node server.js` — runs on `PORT` from `backend/.env`, default `5000`.)
 
 ### Frontend
 *(To be completed in Step 3 & Step 4)*
 
 ## Richardson Maturity Model (Task 3)
 
-*(To be completed in Step 2)*
+**Level Reached: Level 2 (HTTP Verbs + Resource URIs + Status Codes)**  
+Our API organizes operations around resource-based URIs (`/api/v1/doctors`, `/api/v1/appointments`, `/api/v1/appointments/:id/cancel`) using distinct HTTP methods (`GET`, `POST`, `PATCH`) instead of a single RPC endpoint. It also uses standard HTTP status codes (`200`, `201`, `400`, `401`, `403`, `404`, `409`, `500`) to signal outcomes, stopping short of Level 3 because responses do not embed HATEOAS hypermedia links.
 
 ## Lazy Loading Bundle Size Comparison (Task 2)
 
