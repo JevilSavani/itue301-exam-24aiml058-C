@@ -5,6 +5,39 @@ import { useAuth } from '../context/AuthContext';
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 const TIME_SLOTS = ['09:00', '09:30', '10:00', '10:30', '11:00', '11:30', '12:00', '12:30'];
 
+function getIndiaNow() {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false
+  }).formatToParts(new Date());
+
+  const map = {};
+  for (const part of parts) {
+    map[part.type] = part.value;
+  }
+
+  const hour = Number(map.hour) % 24;
+  const minute = Number(map.minute);
+
+  return {
+    dateStr: `${map.year}-${map.month}-${map.day}`,
+    minutes: hour * 60 + minute
+  };
+}
+
+function isSlotPassed(slot, selectedDate, indiaNow) {
+  if (!selectedDate || selectedDate !== indiaNow.dateStr) {
+    return false;
+  }
+  const [slotHour, slotMinute] = slot.split(':').map(Number);
+  return slotHour * 60 + slotMinute <= indiaNow.minutes;
+}
+
 export default function BookAppointmentPage() {
   const [doctors, setDoctors] = useState([]);
   const [loadingDoctors, setLoadingDoctors] = useState(true);
@@ -18,6 +51,9 @@ export default function BookAppointmentPage() {
 
   const { token, logout } = useAuth();
   const navigate = useNavigate();
+
+  const indiaNow = getIndiaNow();
+  const minDate = indiaNow.dateStr;
 
   useEffect(() => {
     async function loadDoctors() {
@@ -44,6 +80,12 @@ export default function BookAppointmentPage() {
     loadDoctors();
   }, []);
 
+  useEffect(() => {
+    if (timeSlot && isSlotPassed(timeSlot, date, indiaNow)) {
+      setTimeSlot('');
+    }
+  }, [date, timeSlot, indiaNow.dateStr, indiaNow.minutes]);
+
   // Derive payable fee during render (never stored in state)
   const selectedDoctor = doctors.find((d) => d._id === doctorId);
   const payableFee = selectedDoctor
@@ -52,9 +94,15 @@ export default function BookAppointmentPage() {
       : selectedDoctor.consultationFee
     : 0;
 
-  // Derive today's date string (YYYY-MM-DD) so past dates cannot be selected while today is allowed
-  const today = new Date();
-  const minDate = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+  const noSlotsLeftToday =
+    date === indiaNow.dateStr && TIME_SLOTS.every((slot) => isSlotPassed(slot, date, indiaNow));
+
+  function handleDateChange(newDate) {
+    setDate(newDate);
+    if (timeSlot && isSlotPassed(timeSlot, newDate, indiaNow)) {
+      setTimeSlot('');
+    }
+  }
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -63,6 +111,12 @@ export default function BookAppointmentPage() {
 
     if (date < minDate) {
       setError('Appointment date cannot be in the past.');
+      return;
+    }
+
+    if (!timeSlot || isSlotPassed(timeSlot, date, indiaNow)) {
+      setTimeSlot('');
+      setError('Please select a valid upcoming time slot.');
       return;
     }
 
@@ -142,7 +196,7 @@ export default function BookAppointmentPage() {
                 type="date"
                 min={minDate}
                 value={date}
-                onChange={(e) => setDate(e.target.value)}
+                onChange={(e) => handleDateChange(e.target.value)}
                 required
               />
             </div>
@@ -153,14 +207,18 @@ export default function BookAppointmentPage() {
                 id="timeSlot"
                 value={timeSlot}
                 onChange={(e) => setTimeSlot(e.target.value)}
+                required
               >
+                <option value="">-- Select a time slot --</option>
                 {TIME_SLOTS.map((slot) => (
-                  <option key={slot} value={slot}>
+                  <option key={slot} value={slot} disabled={isSlotPassed(slot, date, indiaNow)}>
                     {slot}
                   </option>
                 ))}
               </select>
             </div>
+
+            {noSlotsLeftToday && <div className="error-msg">No slots left for today</div>}
 
             <div className="form-group">
               <label htmlFor="visitType">Visit Type</label>
@@ -178,7 +236,11 @@ export default function BookAppointmentPage() {
               Payable fee: ₹{payableFee}
             </p>
 
-            <button type="submit" className="btn btn-primary" disabled={submitting}>
+            <button
+              type="submit"
+              className="btn btn-primary"
+              disabled={submitting || noSlotsLeftToday}
+            >
               {submitting ? 'Booking...' : 'Book Appointment'}
             </button>
           </form>
