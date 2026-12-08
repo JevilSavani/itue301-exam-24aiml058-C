@@ -53,7 +53,7 @@ Our API organizes operations around resource-based URIs (`/api/v1/doctors`, `/ap
 | Build Stage | Main JS Bundle | Gzip Size | Separate `DoctorPanel` Chunk |
 | --- | --- | --- | --- |
 | Before `React.lazy` | `dist/assets/index-Dp2JruS9.js` — `274.59 kB` | `86.74 kB` | None |
-| After `React.lazy` | `dist/assets/index-pq5g-EhU.js` — `275.68 kB` | `87.19 kB` | `dist/assets/DoctorPanel-BYevHebD.js` — `0.30 kB` (`0.22 kB` gzip) |
+| After `React.lazy` | `dist/assets/index-DLaqL9M_.js` — `275.94 kB` | `87.28 kB` | `dist/assets/DoctorPanel-BelC3hem.js` — `0.30 kB` (`0.22 kB` gzip) |
 
 ## Cache Response-Time Evidence (Task 5)
 

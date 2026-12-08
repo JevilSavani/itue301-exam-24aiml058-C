@@ -29,8 +29,11 @@ function validateAppointment(req, res, next) {
     now.getUTCDate()
   );
 
-  if (appointmentUtcMidnight < todayUtcMidnight) {
-    return res.status(400).json({ success: false, message: 'Appointment date cannot be in the past' });
+  if (appointmentUtcMidnight <= todayUtcMidnight) {
+    return res.status(400).json({
+      success: false,
+      message: 'Appointment date must be after today (past and today dates are not allowed)'
+    });
   }
 
   if (!timeSlot || !Appointment.ALLOWED_SLOTS.includes(timeSlot)) {
