@@ -29,16 +29,30 @@ const sampleDoctors = [
 const sampleUsers = [
   {
     name: 'Dr. Asha Mehta',
-    email: 'doctor@medislot.com',
+    email: 'asha@medislot.com',
     password: 'Password@123',
     phone: '9876543211',
+    role: 'doctor'
+  },
+  {
+    name: 'Dr. Priya Sharma',
+    email: 'priya@medislot.com',
+    password: 'Password@123',
+    phone: '9876543212',
+    role: 'doctor'
+  },
+  {
+    name: 'Dr. Rohan Patel',
+    email: 'rohan@medislot.com',
+    password: 'Password@123',
+    phone: '9876543213',
     role: 'doctor'
   },
   {
     name: 'Clinic Admin',
     email: 'admin@medislot.com',
     password: 'Password@123',
-    phone: '9876543212',
+    phone: '9876543210',
     role: 'admin'
   }
 ];
