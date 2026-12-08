@@ -4,6 +4,7 @@ const Appointment = require('../models/Appointment');
 const authGuard = require('../middleware/authGuard');
 const authorize = require('../middleware/authorize');
 const validateAppointment = require('../middleware/validateAppointment');
+const appointmentEvents = require('../events/appointmentEvents');
 
 const router = express.Router();
 
@@ -61,6 +62,13 @@ router.post('/', authGuard, authorize('patient'), validateAppointment, async (re
       visitType: resolvedVisitType,
       fee,
       status: 'booked'
+    });
+
+    appointmentEvents.emit('appointment-booked', {
+      appointmentNo: appointment.appointmentNo,
+      doctorName: doctor.name,
+      date: appointment.date,
+      timeSlot: appointment.timeSlot
     });
 
     res.status(201).json({ success: true, appointment });

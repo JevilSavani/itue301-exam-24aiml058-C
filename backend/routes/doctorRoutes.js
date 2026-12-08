@@ -1,14 +1,25 @@
 const express = require('express');
+const NodeCache = require('node-cache');
 const Doctor = require('../models/Doctor');
 const authGuard = require('../middleware/authGuard');
 const authorize = require('../middleware/authorize');
 
 const router = express.Router();
+const doctorCache = new NodeCache({ stdTTL: 60 });
+const DOCTORS_CACHE_KEY = 'doctors:all';
 
 // GET /api/v1/doctors
 router.get('/', async (req, res, next) => {
   try {
-    const doctors = await Doctor.find().sort({ name: 1 });
+    const cachedDoctors = doctorCache.get(DOCTORS_CACHE_KEY);
+    if (cachedDoctors) {
+      res.set('X-Cache', 'HIT');
+      return res.status(200).json({ success: true, doctors: cachedDoctors });
+    }
+
+    const doctors = await Doctor.find().sort({ name: 1 }).lean();
+    doctorCache.set(DOCTORS_CACHE_KEY, doctors);
+    res.set('X-Cache', 'MISS');
     res.status(200).json({ success: true, doctors });
   } catch (err) {
     next(err);
@@ -25,6 +36,8 @@ router.patch('/:id', authGuard, authorize('doctor'), async (req, res, next) => {
 
     doctor.isAvailable = !doctor.isAvailable;
     await doctor.save();
+
+    doctorCache.del(DOCTORS_CACHE_KEY);
 
     res.status(200).json({ success: true, doctor });
   } catch (err) {

@@ -57,8 +57,15 @@ Our API organizes operations around resource-based URIs (`/api/v1/doctors`, `/ap
 
 ## Cache Response-Time Evidence (Task 5)
 
-*(To be completed in Step 6)*
+| Run | `X-Cache: MISS` (ms) | `X-Cache: HIT` (ms) |
+| --- | --- | --- |
+| 1 | *Pending Postman run* | *Pending Postman run* |
+| 2 | *Pending Postman run* | *Pending Postman run* |
+| 3 | *Pending Postman run* | *Pending Postman run* |
+| **Average** | *Pending* | *Pending* |
+
+*(Will be filled with measured Postman response times in Step 6f.)*
 
 ## Scaling Analysis (Task 5)
 
-*(To be completed in Step 6)*
+When running 3 backend instances behind a load balancer, in-memory `node-cache` becomes inconsistent across nodes (invalidating `doctors:all` on one instance leaves stale data on the other two) and should be replaced with a shared external cache like **Redis**. Similarly, the in-process `EventEmitter` only notifies listeners within the emitting instance and loses pending 2-second reminders on crash, so it should be replaced with a durable external message queue such as **BullMQ (Redis)** or **RabbitMQ**. For concurrent bookings of the same slot hitting two instances simultaneously, `findOne` followed by `create` suffers from a race condition; adding a MongoDB **partial unique compound index** on `{ doctorId: 1, date: 1, timeSlot: 1 }` (`status: { $ne: 'cancelled' }`) enforces atomicity at the database layer. Moving cache, job queues, and concurrency guards out of local process memory into shared infrastructure makes each Express instance truly **stateless**, allowing horizontal scaling behind a load balancer.
