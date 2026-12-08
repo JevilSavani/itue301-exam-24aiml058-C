@@ -5,8 +5,14 @@ const AuthContext = createContext(null);
 export function AuthProvider({ children }) {
   const [token, setToken] = useState(() => localStorage.getItem('medislot_token'));
   const [user, setUser] = useState(() => {
-    const saved = localStorage.getItem('medislot_user');
-    return saved ? JSON.parse(saved) : null;
+    try {
+      const saved = localStorage.getItem('medislot_user');
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      localStorage.removeItem('medislot_user');
+      localStorage.removeItem('medislot_token');
+      return null;
+    }
   });
 
   const role = user ? user.role : null;
