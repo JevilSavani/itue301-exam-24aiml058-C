@@ -32,7 +32,16 @@ npm start
 (Or `node server.js` — runs on `PORT` from `backend/.env`, default `5000`.)
 
 ### Frontend
-*(To be completed in Step 3 & Step 4)*
+1. Create `frontend/.env` with:
+   ```env
+   VITE_API_URL=http://localhost:5000
+   ```
+2. Install dependencies and start the Vite dev server:
+   ```bash
+   cd frontend
+   npm install
+   npm run dev
+   ```
 
 ## Richardson Maturity Model (Task 3)
 
