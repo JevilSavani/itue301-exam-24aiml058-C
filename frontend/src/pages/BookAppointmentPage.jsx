@@ -52,10 +52,9 @@ export default function BookAppointmentPage() {
       : selectedDoctor.consultationFee
     : 0;
 
-  // Derive tomorrow's date string (YYYY-MM-DD) so past and today dates cannot be selected
-  const tomorrow = new Date();
-  tomorrow.setDate(tomorrow.getDate() + 1);
-  const minDate = `${tomorrow.getFullYear()}-${String(tomorrow.getMonth() + 1).padStart(2, '0')}-${String(tomorrow.getDate()).padStart(2, '0')}`;
+  // Derive today's date string (YYYY-MM-DD) so past dates cannot be selected while today is allowed
+  const today = new Date();
+  const minDate = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -63,7 +62,7 @@ export default function BookAppointmentPage() {
     setBookedNo('');
 
     if (date < minDate) {
-      setError('Please select a future date (today and past dates are not allowed).');
+      setError('Appointment date cannot be in the past.');
       return;
     }
 

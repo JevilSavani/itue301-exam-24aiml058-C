@@ -4,14 +4,6 @@ import { useAuth } from '../context/AuthContext';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
-const DEMO_ACCOUNTS = [
-  { label: 'Patient', email: 'patient@medislot.com', password: 'Password@123' },
-  { label: 'Dr. Asha', email: 'asha@medislot.com', password: 'Password@123' },
-  { label: 'Dr. Priya', email: 'priya@medislot.com', password: 'Password@123' },
-  { label: 'Dr. Rohan', email: 'rohan@medislot.com', password: 'Password@123' },
-  { label: 'Admin', email: 'admin@medislot.com', password: 'Password@123' }
-];
-
 export default function LoginPage() {
   const [isRegister, setIsRegister] = useState(false);
   const [name, setName] = useState('');
@@ -24,14 +16,6 @@ export default function LoginPage() {
 
   const { login } = useAuth();
   const navigate = useNavigate();
-
-  function fillDemoAccount(account) {
-    setIsRegister(false);
-    setError('');
-    setSuccess('');
-    setEmail(account.email);
-    setPassword(account.password);
-  }
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -136,26 +120,6 @@ export default function LoginPage() {
             {loading ? 'Please wait...' : isRegister ? 'Register' : 'Login'}
           </button>
         </form>
-
-        {!isRegister && (
-          <div style={{ marginTop: '16px', paddingTop: '12px', borderTop: '1px solid #e5e7eb' }}>
-            <p style={{ margin: '0 0 8px', fontSize: '13px', fontWeight: 600 }}>
-              Quick-Fill Demo Accounts:
-            </p>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-              {DEMO_ACCOUNTS.map((acc) => (
-                <button
-                  key={acc.email}
-                  type="button"
-                  className="btn btn-secondary"
-                  onClick={() => fillDemoAccount(acc)}
-                >
-                  {acc.label}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
 
         <p style={{ marginTop: '14px' }}>
           {isRegister ? 'Already registered? ' : 'New patient? '}
