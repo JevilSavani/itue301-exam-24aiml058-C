@@ -1,5 +1,6 @@
 const express = require('express');
 const Doctor = require('../models/Doctor');
+const User = require('../models/User');
 const Appointment = require('../models/Appointment');
 const authGuard = require('../middleware/authGuard');
 const authorize = require('../middleware/authorize');
@@ -90,6 +91,29 @@ router.get('/my', authGuard, authorize('patient'), async (req, res, next) => {
   }
 });
 
+// GET /api/v1/appointments/doctor
+router.get('/doctor', authGuard, authorize('doctor'), async (req, res, next) => {
+  try {
+    const user = await User.findById(req.user.id);
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'Doctor profile not found' });
+    }
+
+    const doctor = await Doctor.findOne({ name: user.name });
+    if (!doctor) {
+      return res.status(404).json({ success: false, message: 'Doctor profile not found' });
+    }
+
+    const appointments = await Appointment.find({ doctorId: doctor._id })
+      .sort({ date: 1, timeSlot: 1 })
+      .populate('patientId', 'name phone');
+
+    res.status(200).json({ success: true, appointments });
+  } catch (err) {
+    next(err);
+  }
+});
+
 // PATCH /api/v1/appointments/:id/cancel
 router.patch('/:id/cancel', authGuard, async (req, res, next) => {
   try {
@@ -148,6 +172,7 @@ router.patch('/:id/status', authGuard, authorize('doctor'), async (req, res, nex
 
     appointment.status = expectedNext;
     await appointment.save();
+    await appointment.populate('patientId', 'name phone');
 
     res.status(200).json({ success: true, appointment });
   } catch (err) {

@@ -43,6 +43,18 @@ npm start
    npm run dev
    ```
 
+## API Endpoints (`/api/v1`)
+
+- `POST /api/v1/auth/register` — Public patient registration
+- `POST /api/v1/auth/login` — Public login returning a 1h JWT
+- `GET /api/v1/doctors` — Public list of doctors (cached 60s with `X-Cache: MISS/HIT`)
+- `PATCH /api/v1/doctors/:id` — Doctor-only toggle for `isAvailable` (invalidates cache)
+- `POST /api/v1/appointments` — Patient-only booking (server-computed fee, 409 clash check, async reminder event)
+- `GET /api/v1/appointments/my` — Patient-only list of own appointments
+- `GET /api/v1/appointments/doctor` — Doctor-only list of appointments matching the logged-in doctor's name (`patientId` populated with `name` and `phone` only, sorted by `date` and `timeSlot`)
+- `PATCH /api/v1/appointments/:id/cancel` — Owner-only cancellation when `booked`
+- `PATCH /api/v1/appointments/:id/status` — Doctor-only forward-only status progression (`booked` → `checked-in` → `in-consultation` → `completed`)
+
 ## Richardson Maturity Model (Task 3)
 
 **Level Reached: Level 2 (HTTP Verbs + Resource URIs + Status Codes)**  
@@ -53,7 +65,7 @@ Our API organizes operations around resource-based URIs (`/api/v1/doctors`, `/ap
 | Build Stage | Main JS Bundle | Gzip Size | Separate `DoctorPanel` Chunk |
 | --- | --- | --- | --- |
 | Before `React.lazy` | `dist/assets/index-Dp2JruS9.js` — `274.59 kB` | `86.74 kB` | None |
-| After `React.lazy` | `dist/assets/index-xQA9yT1A.js` — `275.99 kB` | `87.27 kB` | `dist/assets/DoctorPanel-DvzpcJm4.js` — `0.30 kB` (`0.22 kB` gzip) |
+| After `React.lazy` | `dist/assets/index-C-o0671l.js` — `276.01 kB` | `87.28 kB` | `dist/assets/DoctorPanel-C7b-UFub.js` — `2.83 kB` (`1.25 kB` gzip) |
 
 ## Cache Response-Time Evidence (Task 5)
 
