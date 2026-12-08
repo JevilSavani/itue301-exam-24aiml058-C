@@ -100,10 +100,13 @@ export default function MyAppointmentsPage() {
 
   return (
     <div className="container">
-      <h2>My Appointments</h2>
+      <div className="page-header">
+        <h2 className="page-title">My Appointments</h2>
+        <p className="page-subtitle">View your upcoming and past clinic visits.</p>
+      </div>
 
       <div className="filters-row">
-        <div className="form-group" style={{ minWidth: '200px', marginBottom: 0 }}>
+        <div className="form-group">
           <label htmlFor="statusFilter">Filter by Status</label>
           <select
             id="statusFilter"
@@ -118,7 +121,7 @@ export default function MyAppointmentsPage() {
           </select>
         </div>
 
-        <div className="form-group" style={{ minWidth: '200px', marginBottom: 0 }}>
+        <div className="form-group">
           <label htmlFor="visitTypeFilter">Filter by Visit Type</label>
           <select
             id="visitTypeFilter"
@@ -134,11 +137,13 @@ export default function MyAppointmentsPage() {
         </div>
       </div>
 
-      {loading && <p>Loading appointments...</p>}
+      {loading && <p>Loading your appointments...</p>}
       {error && <div className="error-msg">{error}</div>}
 
       {!loading && !error && filteredAppointments.length === 0 && (
-        <div className="card">No appointments match the selected filters.</div>
+        <div className="card empty-state">
+          You have no appointments to show right now. Please book a visit or adjust your filters.
+        </div>
       )}
 
       {!loading &&

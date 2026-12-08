@@ -34,7 +34,7 @@ export default function LoginPage() {
         if (!res.ok) {
           throw new Error(data.message || 'Registration failed');
         }
-        setSuccess('Registration successful. Please log in.');
+        setSuccess('Account created. You may now sign in.');
         setIsRegister(false);
         setPassword('');
       } else {
@@ -62,9 +62,19 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="container" style={{ maxWidth: '460px' }}>
+    <div className="login-wrap">
       <div className="card">
-        <h2>{isRegister ? 'Patient Registration' : 'MediSlot Login'}</h2>
+        <div className="page-header">
+          <h1 className="page-title" style={{ color: '#0f766e' }}>
+            MediSlot
+          </h1>
+          <p className="page-subtitle">
+            {isRegister
+              ? 'Register as a patient to book clinic visits.'
+              : 'Sign in to book or view your clinic appointments.'}
+          </p>
+        </div>
+
         {error && <div className="error-msg">{error}</div>}
         {success && <div className="success-msg">{success}</div>}
 
@@ -72,7 +82,7 @@ export default function LoginPage() {
           {isRegister && (
             <>
               <div className="form-group">
-                <label htmlFor="name">Name</label>
+                <label htmlFor="name">Full Name</label>
                 <input
                   id="name"
                   type="text"
@@ -82,7 +92,7 @@ export default function LoginPage() {
                 />
               </div>
               <div className="form-group">
-                <label htmlFor="phone">Phone (10 digits)</label>
+                <label htmlFor="phone">Phone Number (10 digits)</label>
                 <input
                   id="phone"
                   type="text"
@@ -95,7 +105,7 @@ export default function LoginPage() {
           )}
 
           <div className="form-group">
-            <label htmlFor="email">Email</label>
+            <label htmlFor="email">Email Address</label>
             <input
               id="email"
               type="email"
@@ -116,13 +126,26 @@ export default function LoginPage() {
             />
           </div>
 
-          <button type="submit" className="btn btn-primary" disabled={loading}>
-            {loading ? 'Please wait...' : isRegister ? 'Register' : 'Login'}
+          <button type="submit" className="btn btn-primary btn-full" disabled={loading}>
+            {loading ? 'Please wait...' : isRegister ? 'Register Patient Account' : 'Sign In'}
           </button>
         </form>
 
-        <p style={{ marginTop: '14px' }}>
-          {isRegister ? 'Already registered? ' : 'New patient? '}
+        <div
+          style={{
+            marginTop: '18px',
+            paddingTop: '14px',
+            borderTop: '1px solid #eef2f6',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            gap: '8px',
+            flexWrap: 'wrap'
+          }}
+        >
+          <span style={{ fontSize: '14px', color: '#52606d' }}>
+            {isRegister ? 'Already have an account?' : 'First time visiting?'}
+          </span>
           <button
             type="button"
             className="btn btn-secondary"
@@ -132,9 +155,9 @@ export default function LoginPage() {
               setSuccess('');
             }}
           >
-            {isRegister ? 'Switch to Login' : 'Create Account'}
+            {isRegister ? 'Back to Sign In' : 'Register as Patient'}
           </button>
-        </p>
+        </div>
       </div>
     </div>
   );

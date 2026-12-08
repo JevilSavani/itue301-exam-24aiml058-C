@@ -98,13 +98,16 @@ export default function DoctorPanel() {
 
   return (
     <div className="container">
-      <h2>Doctor Panel</h2>
+      <div className="page-header">
+        <h2 className="page-title">Doctor Panel</h2>
+        <p className="page-subtitle">Patient queue and visit status updates.</p>
+      </div>
 
-      {loading && <p>Loading appointments...</p>}
+      {loading && <p>Loading scheduled appointments...</p>}
       {error && <div className="error-msg">{error}</div>}
 
       {!loading && !error && appointments.length === 0 && (
-        <div className="card">No appointments scheduled for you.</div>
+        <div className="card empty-state">No appointments scheduled for you right now.</div>
       )}
 
       {!loading &&
@@ -112,33 +115,40 @@ export default function DoctorPanel() {
           const step = NEXT_STEP[appt.status];
           return (
             <div key={appt._id} className="card">
-              <p style={{ margin: '0 0 6px' }}>
-                <strong>#{appt.appointmentNo}</strong> — <strong>Status:</strong> {appt.status}
-              </p>
-              <p style={{ margin: '4px 0' }}>
-                <strong>Patient:</strong> {appt.patientId?.name || 'Unknown'} |{' '}
-                <strong>Phone:</strong> {appt.patientId?.phone || 'N/A'}
-              </p>
-              <p style={{ margin: '4px 0 10px' }}>
-                <strong>Date:</strong> {formatDate(appt.date)} |{' '}
-                <strong>Slot:</strong> {appt.timeSlot} |{' '}
-                <strong>Visit Type:</strong> {appt.visitType}
-              </p>
+              <div className="doctor-row">
+                <div className="doctor-row-details">
+                  <p>
+                    <strong>#{appt.appointmentNo}</strong> &nbsp;·&nbsp;{' '}
+                    <strong>Status:</strong> {appt.status}
+                  </p>
+                  <p>
+                    <strong>Patient:</strong> {appt.patientId?.name || 'Unknown'} &nbsp;|&nbsp;{' '}
+                    <strong>Phone:</strong> {appt.patientId?.phone || 'N/A'}
+                  </p>
+                  <p>
+                    <strong>Date:</strong> {formatDate(appt.date)} &nbsp;|&nbsp;{' '}
+                    <strong>Slot:</strong> {appt.timeSlot} &nbsp;|&nbsp;{' '}
+                    <strong>Visit Type:</strong> {appt.visitType}
+                  </p>
+                </div>
 
-              {step && (
-                <button
-                  type="button"
-                  className="btn btn-primary"
-                  disabled={updatingId === appt._id}
-                  onClick={() => handleStatusUpdate(appt._id, step.nextStatus)}
-                >
-                  {updatingId === appt._id ? 'Updating...' : step.label}
-                </button>
-              )}
+                <div>
+                  {step && (
+                    <button
+                      type="button"
+                      className="btn btn-primary"
+                      disabled={updatingId === appt._id}
+                      onClick={() => handleStatusUpdate(appt._id, step.nextStatus)}
+                    >
+                      {updatingId === appt._id ? 'Updating...' : step.label}
+                    </button>
+                  )}
 
-              {appt.status === 'completed' && (
-                <span style={{ fontWeight: 600, color: '#16a34a' }}>Completed (locked)</span>
-              )}
+                  {appt.status === 'completed' && (
+                    <span className="locked-label">Completed (locked)</span>
+                  )}
+                </div>
+              </div>
             </div>
           );
         })}

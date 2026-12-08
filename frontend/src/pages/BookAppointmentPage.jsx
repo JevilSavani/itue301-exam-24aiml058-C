@@ -38,6 +38,13 @@ function isSlotPassed(slot, selectedDate, indiaNow) {
   return slotHour * 60 + slotMinute <= indiaNow.minutes;
 }
 
+function formatSummaryDate(isoDate) {
+  if (!isoDate) return 'Not selected';
+  const parts = isoDate.split('-');
+  if (parts.length !== 3) return isoDate;
+  return `${parts[2]}/${parts[1]}/${parts[0]}`;
+}
+
 export default function BookAppointmentPage() {
   const [doctors, setDoctors] = useState([]);
   const [loadingDoctors, setLoadingDoctors] = useState(true);
@@ -158,90 +165,130 @@ export default function BookAppointmentPage() {
   }
 
   return (
-    <div className="container" style={{ maxWidth: '540px' }}>
+    <div className="container" style={{ maxWidth: '600px' }}>
+      <div className="page-header">
+        <h2 className="page-title">Book a Clinic Visit</h2>
+        <p className="page-subtitle">
+          Select a doctor, date, and preferred time slot for your appointment.
+        </p>
+      </div>
+
       <div className="card">
-        <h2>Book Appointment</h2>
         {error && <div className="error-msg">{error}</div>}
         {bookedNo && (
           <div className="success-msg">
-            Appointment booked successfully! Appointment No: <strong>{bookedNo}</strong>
+            Booking confirmed. Your appointment number is <strong>{bookedNo}</strong>.
           </div>
         )}
 
         {loadingDoctors ? (
-          <p>Loading doctors...</p>
+          <p>Loading available doctors...</p>
         ) : (
           <form onSubmit={handleSubmit}>
-            <div className="form-group">
-              <label htmlFor="doctor">Doctor</label>
-              <select
-                id="doctor"
-                value={doctorId}
-                onChange={(e) => setDoctorId(e.target.value)}
-                required
-              >
-                {doctors.map((doc) => (
-                  <option key={doc._id} value={doc._id}>
-                    {doc.name} ({doc.specialization}) - ₹{doc.consultationFee}
-                    {!doc.isAvailable ? ' [Unavailable]' : ''}
-                  </option>
-                ))}
-              </select>
+            <div className="section-step">
+              <span className="section-label">1. Choose doctor</span>
+              <div className="form-group" style={{ marginBottom: 0 }}>
+                <label htmlFor="doctor">Doctor &amp; Speciality</label>
+                <select
+                  id="doctor"
+                  value={doctorId}
+                  onChange={(e) => setDoctorId(e.target.value)}
+                  required
+                >
+                  {doctors.map((doc) => (
+                    <option key={doc._id} value={doc._id}>
+                      {doc.name} ({doc.specialization}) - ₹{doc.consultationFee}
+                      {!doc.isAvailable ? ' [Unavailable]' : ''}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
 
-            <div className="form-group">
-              <label htmlFor="date">Date</label>
-              <input
-                id="date"
-                type="date"
-                min={minDate}
-                value={date}
-                onChange={(e) => handleDateChange(e.target.value)}
-                required
-              />
+            <div className="section-step">
+              <span className="section-label">2. Choose date</span>
+              <div className="form-group" style={{ marginBottom: 0 }}>
+                <label htmlFor="date">Visit Date</label>
+                <input
+                  id="date"
+                  type="date"
+                  min={minDate}
+                  value={date}
+                  onChange={(e) => handleDateChange(e.target.value)}
+                  required
+                />
+              </div>
             </div>
 
-            <div className="form-group">
-              <label htmlFor="timeSlot">Time Slot</label>
-              <select
-                id="timeSlot"
-                value={timeSlot}
-                onChange={(e) => setTimeSlot(e.target.value)}
-                required
-              >
-                <option value="">-- Select a time slot --</option>
-                {TIME_SLOTS.map((slot) => (
-                  <option key={slot} value={slot} disabled={isSlotPassed(slot, date, indiaNow)}>
-                    {slot}
-                  </option>
-                ))}
-              </select>
+            <div className="section-step">
+              <span className="section-label">3. Choose time</span>
+              <div className="form-group" style={{ marginBottom: 0 }}>
+                <label htmlFor="timeSlot">Morning Clinic Slot (IST)</label>
+                <select
+                  id="timeSlot"
+                  value={timeSlot}
+                  onChange={(e) => setTimeSlot(e.target.value)}
+                  required
+                >
+                  <option value="">-- Select a time slot --</option>
+                  {TIME_SLOTS.map((slot) => (
+                    <option key={slot} value={slot} disabled={isSlotPassed(slot, date, indiaNow)}>
+                      {slot}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              {noSlotsLeftToday && (
+                <div className="error-msg" style={{ marginTop: '10px', marginBottom: 0 }}>
+                  No slots left for today
+                </div>
+              )}
             </div>
 
-            {noSlotsLeftToday && <div className="error-msg">No slots left for today</div>}
-
-            <div className="form-group">
-              <label htmlFor="visitType">Visit Type</label>
-              <select
-                id="visitType"
-                value={visitType}
-                onChange={(e) => setVisitType(e.target.value)}
-              >
-                <option value="in-person">in-person</option>
-                <option value="video">video</option>
-              </select>
+            <div className="section-step">
+              <span className="section-label">4. Visit type</span>
+              <div className="form-group" style={{ marginBottom: 0 }}>
+                <label htmlFor="visitType">Consultation Mode (video visits are 20% less)</label>
+                <select
+                  id="visitType"
+                  value={visitType}
+                  onChange={(e) => setVisitType(e.target.value)}
+                >
+                  <option value="in-person">in-person</option>
+                  <option value="video">video</option>
+                </select>
+              </div>
             </div>
 
-            <p style={{ fontSize: '16px', fontWeight: 'bold' }}>
-              Payable fee: ₹{payableFee}
-            </p>
+            <div className="summary-box">
+              <p className="summary-title">Visit Summary</p>
+              <div className="summary-row">
+                <span>Doctor</span>
+                <strong>{selectedDoctor ? selectedDoctor.name : 'Not selected'}</strong>
+              </div>
+              <div className="summary-row">
+                <span>Date</span>
+                <strong>{formatSummaryDate(date)}</strong>
+              </div>
+              <div className="summary-row">
+                <span>Time</span>
+                <strong>{timeSlot || 'Not selected'}</strong>
+              </div>
+              <div className="summary-row">
+                <span>Visit type</span>
+                <strong>{visitType}</strong>
+              </div>
+              <div className="summary-fee">
+                <span>Payable fee: ₹{payableFee}</span>
+              </div>
+            </div>
 
             <button
               type="submit"
-              className="btn btn-primary"
+              className="btn btn-primary btn-full"
               disabled={submitting || noSlotsLeftToday}
             >
-              {submitting ? 'Booking...' : 'Book Appointment'}
+              {submitting ? 'Confirming booking...' : 'Confirm booking'}
             </button>
           </form>
         )}

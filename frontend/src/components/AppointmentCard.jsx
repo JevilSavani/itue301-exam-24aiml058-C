@@ -29,9 +29,9 @@ export default function AppointmentCard({
 
   return (
     <div className="card">
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <div className="card-top">
         <div>
-          <strong>#{appointmentNo}</strong>
+          <strong style={{ fontSize: '15px', color: '#102a43' }}>#{appointmentNo}</strong>
           {visitType === 'video' && <span className="video-tag">VIDEO</span>}
         </div>
         <span className="pill" style={{ backgroundColor: badgeColor }}>
@@ -39,18 +39,24 @@ export default function AppointmentCard({
         </span>
       </div>
 
-      <p style={{ margin: '10px 0 4px' }}>
-        <strong>Doctor:</strong> {doctorName}
-      </p>
-      <p style={{ margin: '4px 0' }}>
-        <strong>Date:</strong> {formatDate(date)} | <strong>Slot:</strong> {timeSlot}
-      </p>
-      <p style={{ margin: '4px 0' }}>
-        <strong>Visit Type:</strong> {visitType} | <strong>Fee:</strong> ₹{fee}
-      </p>
+      <div className="card-datetime">
+        Date: {formatDate(date)} &nbsp;|&nbsp; Time: {timeSlot}
+      </div>
+
+      <div className="card-meta">
+        <span>
+          <strong>Doctor:</strong> {doctorName}
+        </span>
+        <span>
+          <strong>Visit Type:</strong> {visitType}
+        </span>
+        <span>
+          <strong>Fee:</strong> ₹{fee}
+        </span>
+      </div>
 
       {status === 'booked' && (
-        <div style={{ marginTop: '12px' }}>
+        <div style={{ marginTop: '14px' }}>
           <button
             type="button"
             className="btn btn-danger"
