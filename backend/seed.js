@@ -28,6 +28,13 @@ const sampleDoctors = [
 
 const sampleUsers = [
   {
+    name: 'Demo Patient',
+    email: 'patient@medislot.com',
+    password: 'Password@123',
+    phone: '9876543214',
+    role: 'patient'
+  },
+  {
     name: 'Dr. Asha Mehta',
     email: 'asha@medislot.com',
     password: 'Password@123',
